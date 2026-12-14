@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Федеральный Центр Документации — Открытый Реестр и Архив</title>
+  <!-- Подключение Google Fonts: Inter и IBM Plex Mono с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          colors: {
+            paper: '#F7F7F5',
+            surface: '#FFFFFF',
+            ink: '#18191B',
+            muted: '#5A5E66',
+            rule: '#E2E4E8',
+            cobalt: '#1D4ED8',
+          },
+          maxWidth: {
+            container: '1180px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Строгие швейцарские правила: нулевое скругление, табличные цифры, четкие линии */
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+    body {
+      background-color: #F7F7F5;
+      color: #18191B;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Плавное выдвижение боковой панели справки документа */
+    .drawer-backdrop {
+      transition: opacity 0.2s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink font-sans selection:bg-cobalt selection:text-white">
+
+  <!-- Уведомление-баннер вместо системного alert() -->
+  <div id="toast-notification" class="fixed bottom-6 right-6 z-50 hidden bg-ink text-white border border-ink px-5 py-3.5 text-xs font-mono tracking-wide uppercase">
+    <span id="toast-message">Скопировано в буфер обмена</span>
+  </div>
+
+  <!-- Верхняя служебная полоса и навигация -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-xs border-b border-rule">
+    <div class="max-w-container mx-auto px-4 sm:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-4">
+        <!-- Идентификатор ведомства / архива -->
+        <div class="flex items-center gap-4">
+          <span class="inline-block w-2.5 h-2.5 bg-cobalt" aria-hidden="true"></span>
+          <a href="#top" class="text-sm font-semibold tracking-tight uppercase text-ink hover:text-cobalt transition-colors">
+            ЦЕНТР ДОКУМЕНТАЦИИ И АРХИВОВ
+          </a>
+          <span class="hidden sm:inline-block text-xs font-mono text-muted border-l border-rule pl-4 tabular-nums">
+            ФОНД № 04-А / РЕДАКЦИЯ 2026
+          </span>
+        </div>
+
+        <!-- Якорная навигация без лишних декораций -->
+        <nav aria-label="Основная навигация" class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-wider">
+          <a href="#registry" class="py-1 text-muted hover:text-cobalt transition-colors">01 / Реестр</a>
+          <a href="#chronology" class="py-1 text-muted hover:text-cobalt transition-colors">02 / Хронология</a>
+          <a href="#regulations" class="py-1 text-muted hover:text-cobalt transition-colors">03 / Регламент</a>
+          <a href="#contacts" class="py-1 text-muted hover:text-cobalt transition-colors">04 / Реквизиты</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ПЕРВЫЙ ЭКРАН: Заголовок, статус системы, вводный тезис и ключевые метрики -->
+    <section class="border-b border-rule bg-surface">
+      <div class="max-w-container mx-auto px-4 sm:px-8 py-14 sm:py-24">
+        <!-- Верхняя строка метаданных -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-rule">
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4">
+            <div class="inline-flex items-center gap-2.5 text-xs font-mono uppercase tracking-wider text-ink">
+              <span class="w-2 h-2 bg-cobalt"></span>
+              <span>СТАТУС: ОТКРЫТЫЙ ДОСТУП</span>
+            </div>
+            <p class="text-xs font-mono text-muted tabular-nums">
+              ОБНОВЛЕНО: 14.12.2026 · 19:00 EET<br>
+              КЛАССИФИКАТОР: ГОСТ Р ИСО 15489-1
+            </p>
+          </div>
+
+          <div class="lg:col-span-8">
+            <h1 class="text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.12] text-ink mb-6">
+              Единый цифровой реестр нормативных актов, технических стандартов и архивных фондов
+            </h1>
+            <p class="text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
+              Систематизированный каталог официальной документации с прямой верификацией контрольных сумм, хронологией редакций и прозрачными условиями предоставления копий.
+            </p>
+          </div>
+        </div>
+
+        <!-- Строка базовых показателей без карточного оформления -->
+        <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-rule pt-8">
+          <div class="py-3 md:py-0 md:pr-6">
+            <div class="text-xs font-mono uppercase text-muted mb-1">Единиц хранения</div>
+            <div class="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-ink">14 820</div>
+          </div>
+          <div class="py-3 md:py-0 md:px-6">
+            <div class="text-xs font-mono uppercase text-muted mb-1">Действующих норм</div>
+            <div class="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-ink">3 412</div>
+          </div>
+          <div class="py-3 md:py-0 md:px-6">
+            <div class="text-xs font-mono uppercase text-muted mb-1">Оцифровано фондов</div>
+            <div class="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-cobalt">98.4%</div>
+          </div>
+          <div class="py-3 md:py-0 md:pl-6">
+            <div class="text-xs font-mono uppercase text-muted mb-1">Срок выдачи справки</div>
+            <div class="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-ink">24 ч</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 01: РЕЕСТР ДОКУМЕНТОВ (Асимметричная сетка 4 / 8 + фильтрация + таблица) -->
+    <section id="registry" class="border-b border-rule py-16 sm:py-24">
+      <div class="max-w-container mx-auto px-4 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          
+          <!-- Левая колонка (4 колонки): Индекс, заголовок и описание раздела -->
+          <div class="lg:col-span-4">
+            <div class="lg:sticky lg:top-24 space-y-6">
+              <div class="text-xs font-mono uppercase tracking-wider text-cobalt font-medium">
+                01 / ОТКРЫТЫЙ РЕЕСТР
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-tight text-ink">
+                Каталог документов и стандартов
+              </h2>
+              <p class="text-sm text-muted leading-relaxed">
+                Выберите категорию или воспользуйтесь поиском по шифру и наименованию. Нажмите на любую строку таблицы, чтобы открыть полную архивную карточку-справку документа.
+              </p>
+
+              <!-- Фильтр по категориям в виде строгого вертикального списка с 1px линиями -->
+              <div class="pt-4 border-t border-rule">
+                <div class="text-xs font-mono uppercase text-muted mb-3">Фильтр по разделу</div>
+                <div id="category-filters" class="flex flex-col border-t border-rule" role="tablist" aria-label="Категории документов">
+                  <button type="button" data-category="all" class="filter-btn active flex items-center justify-between py-3 px-2 text-left text-sm font-medium border-b border-rule text-cobalt bg-surface transition-colors">
+                    <span>Все документы фонда</span>
+                    <span class="font-mono text-xs tabular-nums" id="count-all">8</span>
+                  </button>
+                  <button type="button" data-category="standards" class="filter-btn flex items-center justify-between py-3 px-2 text-left text-sm text-ink hover:text-cobalt border-b border-rule transition-colors">
+                    <span>Технические регламенты</span>
+                    <span class="font-mono text-xs text-muted tabular-nums" id="count-standards">3</span>
+                  </button>
+                  <button type="button" data-category="decrees" class="filter-btn flex items-center justify-between py-3 px-2 text-left text-sm text-ink hover:text-cobalt border-b border-rule transition-colors">
+                    <span>Распоряжения и акты</span>
+                    <span class="font-mono text-xs text-muted tabular-nums" id="count-decrees">3</span>
+                  </button>
+                  <button type="button" data-category="archive" class="filter-btn flex items-center justify-between py-3 px-2 text-left text-sm text-ink hover:text-cobalt border-b border-rule transition-colors">
+                    <span>Исторические описи</span>
+                    <span class="font-mono text-xs text-muted tabular-nums" id="count-archive">2</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая колонка (8 колонок): Строка поиска и структурированный табличный реестр -->
+          <div class="lg:col-span-8">
+            <!-- Поисковая строка без скруглений -->
+            <div class="bg-surface border border-rule flex flex-col sm:flex-row sm:items-center justify-between mb-8">
+              <div class="flex-1 flex items-center px-4 py-3">
+                <span class="text-xs font-mono uppercase text-muted mr-3 select-none">ПОИСК:</span>
+                <input 
+                  type="text" 
+                  id="registry-search" 
+                  placeholder="Введите шифр (например, АРХ-2026) или ключевое слово..." 
+                  class="w-full bg-transparent text-sm text-ink placeholder:text-muted/60 focus:outline-none"
+                  aria-label="Поиск по реестру документов"
+                >
+              </div>
+              <button 
+                type="button" 
+                id="reset-filters-btn" 
+                class="hidden sm:inline-block px-5 py-3 text-xs font-mono uppercase tracking-wider text-muted hover:text-ink border-t sm:border-t-0 sm:border-l border-rule transition-colors"
+              >
+                Сбросить
+              </button>
+            </div>
+
+            <!-- Заголовок таблицы реестра (видим на десктопе) -->
+            <div class="hidden sm:grid sm:grid-cols-12 gap-4 pb-3 border-b border-ink text-xs font-mono uppercase tracking-wider text-muted">
+              <div class="col-span-3">Шифр / Дата</div>
+              <div class="col-span-6">Наименование документа</div>
+              <div class="col-span-3 text-right">Статус / Действие</div>
+            </div>
+
+            <!-- Контейнер строк реестра -->
+            <div id="registry-list" class="divide-y divide-rule border-b border-rule bg-surface">
+              <!-- Заполняется через JavaScript -->
+            </div>
+
+            <!-- Пустое состояние при отсутствии совпадений -->
+            <div id="registry-empty" class="hidden py-12 px-6 bg-surface border-b border-rule text-center">
+              <p class="text-sm text-muted font-mono mb-4">Записи по заданному критерию в текущем фонде не обнаружены.</p>
+              <button type="button" id="empty-reset-btn" class="inline-block px-4 py-2 border border-ink text-xs font-mono uppercase tracking-wider text-ink hover:bg-ink hover:text-white transition-colors">
+                Показать все записи
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 02: ХРОНОЛОГИЯ РЕДАКЦИЙ И ПОСТУПЛЕНИЙ -->
+    <section id="chronology" class="border-b border-rule bg-surface py-16 sm:py-24">
+      <div class="max-w-container mx-auto px-4 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          
+          <!-- Левая колонка (4 колонки) -->
+          <div class="lg:col-span-4">
+            <div class="space-y-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-cobalt font-medium">
+                02 / ЖУРНАЛ ИЗМЕНЕНИЙ
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-tight text-ink">
+                Хронология обновлений фонда
+              </h2>
+              <p class="text-sm text-muted leading-relaxed">
+                Последовательная фиксация вступления в силу новых редакций стандартов, рассекречивания описей и сверки контрольных реестров.
+              </p>
+            </div>
+          </div>
+
+          <!-- Правая колонка (8 колонок): Строгий линейный список событий -->
+          <div class="lg:col-span-8">
+            <div class="border-t border-ink divide-y divide-rule">
+              
+              <article class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+                <div class="sm:col-span-3 font-mono text-xs text-muted tabular-nums">
+                  14.12.2026<br>
+                  <span class="text-cobalt">ПРОТОКОЛ № 118</span>
+                </div>
+                <div class="sm:col-span-9">
+                  <h3 class="text-base font-semibold text-ink mb-2">
+                    Завершена ежегодная инвентаризация цифровых эталонов серии ТР-09
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed">
+                    Подтверждена целостность 412 файлов долгосрочного архивного хранения в формате PDF/A-2b. Обновлены контрольные суммы SHA-256 в публичном индексе.
+                  </p>
+                </div>
+              </article>
+
+              <article class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+                <div class="sm:col-span-3 font-mono text-xs text-muted tabular-nums">
+                  02.11.2026<br>
+                  <span>ПРОТОКОЛ № 114</span>
+                </div>
+                <div class="sm:col-span-9">
+                  <h3 class="text-base font-semibold text-ink mb-2">
+                    Введён в действие обновлённый классификатор градостроительных паспортов
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed">
+                    Унифицирована структура метаданных для чертежей и пояснительных записок. Предыдущая редакция от 2021 года переведена в статус исторической справки.
+                  </p>
+                </div>
+              </article>
+
+              <article class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+                <div class="sm:col-span-3 font-mono text-xs text-muted tabular-nums">
+                  19.09.2026<br>
+                  <span>ПРОТОКОЛ № 109</span>
+                </div>
+                <div class="sm:col-span-9">
+                  <h3 class="text-base font-semibold text-ink mb-2">
+                    Открыт свободный доступ к фонду технических отчётов 1974–1988 гг.
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed">
+                    В реестр добавлено 1 240 оцифрованных единиц хранения с распознанным текстовым слоем и привязкой к географическому указателю.
+                  </p>
+                </div>
+              </article>
+
+              <article class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-baseline">
+                <div class="sm:col-span-3 font-mono text-xs text-muted tabular-nums">
+                  05.08.2026<br>
+                  <span>ПРОТОКОЛ № 102</span>
+                </div>
+                <div class="sm:col-span-9">
+                  <h3 class="text-base font-semibold text-ink mb-2">
+                    Переход на единый регламент безбумажного заверения выписок
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed">
+                    Электронные справки из реестра приравнены к заверенным бумажным копиям при предъявлении регистрационного кода проверки.
+                  </p>
+                </div>
+              </article>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 03: РЕГЛАМЕНТ РАБОТЫ И ПОРЯДОК ЗАПРОСА -->
+    <section id="regulations" class="border-b border-rule py-16 sm:py-24">
+      <div class="max-w-container mx-auto px-4 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          
+          <!-- Левая колонка (4 колонки) -->
+          <div class="lg:col-span-4">
+            <div class="space-y-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-cobalt font-medium">
+                03 / РЕГЛАМЕНТ ДОСТУПА
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-tight text-ink">
+                Порядок предоставления архивных сведений
+              </h2>
+              <p class="text-sm text-muted leading-relaxed">
+                Регламент определяет правила работы пользователей с открытыми фондами, порядок заказа заверенных выписок и цитирования источников.
+              </p>
+            </div>
+          </div>
+
+          <!-- Правая колонка (8 колонок): Нумерованные пункты регламента без карточек -->
+          <div class="lg:col-span-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10 border-t border-ink pt-8">
+              
+              <div class="space-y-2.5">
+                <div class="font-mono text-xs text-cobalt">П. 3.1 / ОТКРЫТАЯ ПУБЛИКАЦИЯ</div>
+                <h3 class="text-base font-semibold text-ink">Безвозмездное ознакомление</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Все документы со статусом «ДЕЙСТВУЕТ» и «АРХИВ» доступны для просмотра, изучения метаданных и скачивания в ознакомительных целях без предварительной регистрации.
+                </p>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="font-mono text-xs text-cobalt">П. 3.2 / ВЕРИФИКАЦИЯ ПОДЛИННОСТИ</div>
+                <h3 class="text-base font-semibold text-ink">Контрольные суммы файлов</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Каждый эталонный экземпляр сопровождается криптографическим отпечатком SHA-256. Совпадение хеша гарантирует неизменность текста с момента утверждения.
+                </p>
+              </div>
+
+              <div class="space-y-2.5 pt-6 border-t border-rule">
+                <div class="font-mono text-xs text-cobalt">П. 3.3 / ОФИЦИАЛЬНЫЕ ВЫПИСКИ</div>
+                <h3 class="text-base font-semibold text-ink">Запрос заверенной копии</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Для получения выписки с электронной подписью архивариуса направьте запрос с указанием шифра единицы хранения. Срок обработки составляет 1 рабочий день.
+                </p>
+              </div>
+
+              <div class="space-y-2.5 pt-6 border-t border-rule">
+                <div class="font-mono text-xs text-cobalt">П. 3.4 / ПРАВИЛА ССЫЛОК</div>
+                <h3 class="text-base font-semibold text-ink">Библиографическое цитирование</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  При использовании материалов в научных и проектных работах обязательно указание наименования фонда, шифра документа и даты обращения к реестру.
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ 04: КОНТАКТЫ И РЕКВИЗИТЫ (Моноширинная таблица с копированием) -->
+    <section id="contacts" class="bg-surface py-16 sm:py-24">
+      <div class="max-w-container mx-auto px-4 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          
+          <!-- Левая колонка (4 колонки) -->
+          <div class="lg:col-span-4">
+            <div class="space-y-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-cobalt font-medium">
+                04 / СПРАВОЧНЫЕ ДАННЫЕ
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-tight text-ink">
+                Контакты читального зала и реквизиты
+              </h2>
+              <p class="text-sm text-muted leading-relaxed">
+                Приём посетителей в очном читальном зале ведётся по предварительной записи по номеру фонда. Нажмите на значение реквизита для копирования.
+              </p>
+            </div>
+          </div>
+
+          <!-- Правая колонка (8 колонок): Таблица реквизитов -->
+          <div class="lg:col-span-8">
+            <div class="border-t border-ink divide-y divide-rule">
+              
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Полное наименование</div>
+                <div class="sm:col-span-8 text-sm text-ink font-medium">Федеральный Центр Документации и Открытых Архивов</div>
+              </div>
+
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Адрес читального зала</div>
+                <div class="sm:col-span-8 flex items-center justify-between gap-4">
+                  <span class="text-sm font-mono text-ink">101000, г. Москва, пер. Архангельский, д. 12, стр. 1</span>
+                  <button type="button" data-copy="101000, г. Москва, пер. Архангельский, д. 12, стр. 1" class="copy-btn shrink-0 text-xs font-mono uppercase text-cobalt hover:underline">
+                    Копировать
+                  </button>
+                </div>
+              </div>
+
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Часы работы зала</div>
+                <div class="sm:col-span-8 text-sm font-mono text-ink tabular-nums">ПН–ПТ: 09:00–18:00 · СБ–ВС: ВЫХОДНОЙ</div>
+              </div>
+
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Справочная линия</div>
+                <div class="sm:col-span-8 flex items-center justify-between gap-4">
+                  <span class="text-sm font-mono text-ink tabular-nums">+7 (495) 624-18-90</span>
+                  <button type="button" data-copy="+7 (495) 624-18-90" class="copy-btn shrink-0 text-xs font-mono uppercase text-cobalt hover:underline">
+                    Копировать
+                  </button>
+                </div>
+              </div>
+
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Электронная канцелярия</div>
+                <div class="sm:col-span-8 flex items-center justify-between gap-4">
+                  <span class="text-sm font-mono text-ink">registry@archive-center.org</span>
+                  <button type="button" data-copy="registry@archive-center.org" class="copy-btn shrink-0 text-xs font-mono uppercase text-cobalt hover:underline">
+                    Копировать
+                  </button>
+                </div>
+              </div>
+
+              <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
+                <div class="sm:col-span-4 text-xs font-mono uppercase text-muted">Код ОКПО / ИНН</div>
+                <div class="sm:col-span-8 flex items-center justify-between gap-4">
+                  <span class="text-sm font-mono text-ink tabular-nums">ОКПО 48291044 · ИНН 7701948210</span>
+                  <button type="button" data-copy="ОКПО 48291044 · ИНН 7701948210" class="copy-btn shrink-0 text-xs font-mono uppercase text-cobalt hover:underline">
+                    Копировать
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- СТРОГИЙ ПОДВАЛ -->
+  <footer class="border-t border-rule bg-paper py-10">
+    <div class="max-w-container mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-muted">
+      <div>
+        © 2026 ФЕДЕРАЛЬНЫЙ ЦЕНТР ДОКУМЕНТАЦИИ И АРХИВОВ. ВСЕ СВЕДЕНИЯ ОТКРЫТЫ ДЛЯ ПУБЛИЧНОГО ОЗНАКОМЛЕНИЯ.
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#top" class="text-ink hover:text-cobalt transition-colors uppercase">Наверх ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ВЫДВИЖНАЯ ПАНЕЛЬ ДЕТАЛЬНОЙ СПРАВКИ ДОКУМЕНТА (без карточного шума и скруглений) -->
+  <div id="doc-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <!-- Затемнение фона -->
+    <div id="drawer-backdrop" class="drawer-backdrop fixed inset-0 bg-ink/40 opacity-0"></div>
+    
+    <!-- Панель справа -->
+    <div id="drawer-panel" class="drawer-panel fixed top-0 right-0 bottom-0 w-full max-w-xl bg-surface border-l border-ink translate-x-full flex flex-col justify-between overflow-y-auto">
+      <div>
+        <!-- Шапка панели -->
+        <div class="sticky top-0 bg-surface border-b border-rule px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-2 h-2 bg-cobalt"></span>
+            <span id="drawer-code" class="text-xs font-mono uppercase font-semibold text-ink tabular-nums">АРХ-2026-001</span>
+          </div>
+          <button type="button" id="close-drawer-btn" class="px-3 py-1.5 border border-rule text-xs font-mono uppercase text-ink hover:border-ink transition-colors">
+            Закрыть [ESC]
+          </button>
+        </div>
+
+        <!-- Содержимое справки -->
+        <div class="p-6 sm:p-8 space-y-8">
+          <div>
+            <div id="drawer-category" class="text-xs font-mono uppercase text-cobalt mb-2">Технические регламенты</div>
+            <h3 id="drawer-title" class="text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-snug">
+              Наименование документа
+            </h3>
+          </div>
+
+          <!-- Таблица метаданных документа -->
+          <div class="border-t border-ink divide-y divide-rule text-xs font-mono">
+            <div class="py-3 flex justify-between gap-4">
+              <span class="text-muted uppercase">Дата утверждения</span>
+              <span id="drawer-date" class="text-ink tabular-nums">12.10.2026</span>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <span class="text-muted uppercase">Текущий статус</span>
+              <span id="drawer-status" class="text-cobalt font-semibold uppercase">ДЕЙСТВУЕТ</span>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <span class="text-muted uppercase">Архивный фонд</span>
+              <span id="drawer-fund" class="text-ink">Фонд № 04-А, Опись 2</span>
+            </div>
+            <div class="py-3 flex justify-between gap-4">
+              <span class="text-muted uppercase">Объём / Формат</span>
+              <span id="drawer-format" class="text-ink tabular-nums">48 стр. · PDF/A-2b (2.4 МБ)</span>
+            </div>
+            <div class="py-3 flex flex-col gap-1.5">
+              <span class="text-muted uppercase">Контрольная сумма SHA-256</span>
+              <span id="drawer-hash" class="text-ink break-all bg-paper p-2 border border-rule">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+            </div>
+          </div>
+
+          <!-- Аннотация -->
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase text-muted">Аннотация и область применения</div>
+            <p id="drawer-summary" class="text-sm text-ink leading-relaxed">
+              Подробное описание документа и сферы его применения.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нижняя панель действий -->
+      <div class="border-t border-rule bg-paper px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="drawer-copy-citation" class="px-4 py-2.5 bg-surface border border-ink text-xs font-mono uppercase tracking-wider text-ink hover:bg-ink hover:text-white transition-colors">
+          Копировать ссылку для цитирования
+        </button>
+        <button type="button" id="drawer-request-extract" class="px-4 py-2.5 bg-cobalt text-white text-xs font-mono uppercase tracking-wider hover:bg-ink transition-colors">
+          Сформировать выписку
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Структурированный массив архивных записей реестра
+    const registryData = [
+      {
+        id: 'doc-1',
+        code: 'ТР-2026/014',
+        date: '14.12.2026',
+        category: 'standards',
+        categoryLabel: 'Технические регламенты',
+        title: 'Стандарт долгосрочного цифрового хранения инженерно-технической документации',
+        status: 'ДЕЙСТВУЕТ',
+        isActive: true,
+        fund: 'Фонд № 04-А, Опись 1, Ед. хр. 14',
+        format: '64 стр. · PDF/A-2b (3.1 МБ)',
+        hash: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
+        summary: 'Устанавливает обязательные требования к форматам файлов, структуре XML-метаданных, цветовым профилям и периодической проверке целостности цифровых архивных фондов.'
+      },
+      {
+        id: 'doc-2',
+        code: 'РА-2026/089',
+        date: '28.11.2026',
+        category: 'decrees',
+        categoryLabel: 'Распоряжения и акты',
+        title: 'Распоряжение об утверждении регламента безбумажного заверения архивных выписок',
+        status: 'ДЕЙСТВУЕТ',
+        isActive: true,
+        fund: 'Фонд № 01-К, Опись 4, Ед. хр. 89',
+        format: '18 стр. · PDF/A-2b (0.9 МБ)',
+        hash: '2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae',
+        summary: 'Определяет юридическую силу электронных справок из публичного реестра при наличии действующей квалифицированной подписи ответственного хранителя.'
+      },
+      {
+        id: 'doc-3',
+        code: 'ТР-2026/009',
+        date: '02.11.2026',
+        category: 'standards',
+        categoryLabel: 'Технические регламенты',
+        title: 'Единый классификатор градостроительных паспортов и проектных чертежей',
+        status: 'ДЕЙСТВУЕТ',
+        isActive: true,
+        fund: 'Фонд № 04-А, Опись 2, Ед. хр. 09',
+        format: '112 стр. · PDF/A-2b (5.8 МБ)',
+        hash: '4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
+        summary: 'Регламентирует систему шифрования разделов проектной документации, топографических планов и пояснительных записок при передаче на государственное хранение.'
+      },
+      {
+        id: 'doc-4',
+        code: 'АРХ-1984/412',
+        date: '19.09.2026',
+        category: 'archive',
+        categoryLabel: 'Исторические описи',
+        title: 'Сводная опись технических отчётов по метрологии и приборостроению (1974–1988 гг.)',
+        status: 'АРХИВ',
+        isActive: false,
+        fund: 'Фонд № 12-И, Опись 1, Ед. хр. 412',
+        format: '240 стр. · PDF/A-1b (14.2 МБ)',
+        hash: 'ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d',
+        summary: 'Оцифрованный инвентарный каталог научно-исследовательских отчётов, лабораторных журналов и чертежей измерительных стендов периода 1974–1988 годов.'
+      },
+      {
+        id: 'doc-5',
+        code: 'РА-2026/063',
+        date: '14.08.2026',
+        category: 'decrees',
+        categoryLabel: 'Распоряжения и акты',
+        title: 'Положение о порядке доступа исследователей в очный читальный зал Центра',
+        status: 'ДЕЙСТВУЕТ',
+        isActive: true,
+        fund: 'Фонд № 01-К, Опись 4, Ед. хр. 63',
+        format: '12 стр. · PDF/A-2b (0.6 МБ)',
+        hash: '7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451',
+        summary: 'Устанавливает правила бронирования рабочих мест в читальном зале, порядок работы с оригиналами на бумажных носителях и ограничения на контактное сканирование.'
+      },
+      {
+        id: 'doc-6',
+        code: 'ТР-2025/108',
+        date: '11.05.2025',
+        category: 'standards',
+        categoryLabel: 'Технические регламенты',
+        title: 'Методические указания по оптическому распознаванию и верификации текстового слоя',
+        status: 'ДЕЙСТВУЕТ',
+        isActive: true,
+        fund: 'Фонд № 04-А, Опись 1, Ед. хр. 108',
+        format: '38 стр. · PDF/A-2b (1.7 МБ)',
+        hash: '2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3',
+        summary: 'Определяет допустимый порог ошибок распознавания при оцифровке машинописных и типографских документов, а также правила корректуры табличных данных.'
+      },
+      {
+        id: 'doc-7',
+        code: 'АРХ-1962/019',
+        date: '03.04.2025',
+        category: 'archive',
+        categoryLabel: 'Исторические описи',
+        title: 'Каталог картографических материалов и генеральных планов промышленных узлов',
+        status: 'АРХИВ',
+        isActive: false,
+        fund: 'Фонд № 09-К, Опись 3, Ед. хр. 19',
+        format: '96 стр. · PDF/A-1b (18.5 МБ)',
+        hash: '19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7',
+        summary: 'Аннотированный указатель крупномасштабных схем планировки, транспортных коридоров и инженерных сетей середины XX века.'
+      },
+      {
+        id: 'doc-8',
+        code: 'РА-2024/194',
+        date: '19.12.2024',
+        category: 'decrees',
+        categoryLabel: 'Распоряжения и акты',
+        title: 'Акт о передаче ведомственных фондов на постоянное государственное хранение',
+        status: 'АРХИВ',
+        isActive: false,
+        fund: 'Фонд № 01-К, Опись 2, Ед. хр. 194',
+        format: '24 стр. · PDF/A-2b (1.1 МБ)',
+        hash: '4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce',
+        summary: 'Фиксирует приём-передачу 2 150 единиц хранения по описям постоянного срока хранения с подтверждением физического состояния дел.'
+      }
+    ];
+
+    // Состояние фильтрации и выбранного документа
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let selectedDocument = null;
+
+    // Элементы DOM
+    const registryListEl = document.getElementById('registry-list');
+    const registryEmptyEl = document.getElementById('registry-empty');
+    const searchInputEl = document.getElementById('registry-search');
+    const resetBtnEl = document.getElementById('reset-filters-btn');
+    const emptyResetBtnEl = document.getElementById('empty-reset-btn');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    // Элементы выдвижной панели
+    const drawerEl = document.getElementById('doc-drawer');
+    const drawerBackdropEl = document.getElementById('drawer-backdrop');
+    const drawerPanelEl = document.getElementById('drawer-panel');
+    const closeDrawerBtn = document.getElementById('close-drawer-btn');
+
+    // Функция отображения системного уведомления (замена alert)
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    // Безопасное копирование текста в буфер обмена
+    function copyToClipboard(text, successLabel = 'Скопировано в буфер обмена') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successLabel);
+      } catch (err) {
+        showToast('Не удалось скопировать текст');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Отрисовка списка документов в реестре
+    function renderRegistry() {
+      const query = currentSearch.trim().toLowerCase();
+      
+      const filtered = registryData.filter(doc => {
+        const matchesCategory = currentCategory === 'all' || doc.category === currentCategory;
+        const matchesQuery = !query || 
+          doc.code.toLowerCase().includes(query) || 
+          doc.title.toLowerCase().includes(query) ||
+          doc.summary.toLowerCase().includes(query);
+        return matchesCategory && matchesQuery;
+      });
+
+      // Управление кнопкой сброса
+      if (currentCategory !== 'all' || query !== '') {
+        resetBtnEl.classList.remove('hidden');
+      } else {
+        resetBtnEl.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        registryListEl.innerHTML = '';
+        registryListEl.classList.add('hidden');
+        registryEmptyEl.classList.remove('hidden');
+        return;
+      }
+
+      registryListEl.classList.remove('hidden');
+      registryEmptyEl.classList.add('hidden');
+
+      registryListEl.innerHTML = filtered.map(doc => `
+        <div 
+          role="button" 
+          tabindex="0"
+          data-doc-id="${doc.id}"
+          class="registry-row group grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 p-4 sm:py-5 sm:px-4 hover:bg-paper cursor-pointer transition-colors items-baseline"
+        >
+          <div class="sm:col-span-3 flex sm:flex-col justify-between sm:justify-start gap-1">
+            <span class="font-mono text-xs font-semibold text-ink group-hover:text-cobalt transition-colors tabular-nums">
+              ${doc.code}
+            </span>
+            <span class="font-mono text-xs text-muted tabular-nums">
+              ${doc.date}
+            </span>
+          </div>
+
+          <div class="sm:col-span-6">
+            <div class="text-sm sm:text-[15px] font-medium text-ink leading-snug group-hover:text-cobalt transition-colors">
+              ${doc.title}
+            </div>
+            <div class="text-xs font-mono text-muted mt-1.5">
+              ${doc.categoryLabel}
+            </div>
+          </div>
+
+          <div class="sm:col-span-3 flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-rule/60">
+            <span class="font-mono text-[11px] uppercase tracking-wider px-2 py-0.5 border ${doc.isActive ? 'border-cobalt text-cobalt' : 'border-rule text-muted'}">
+              ${doc.status}
+            </span>
+            <span class="font-mono text-xs text-muted group-hover:text-ink transition-colors">
+              Справка →
+            </span>
+          </div>
+        </div>
+      `).join('');
+
+      // Привязка обработчиков клика и клавиши Enter к строкам реестра
+      document.querySelectorAll('.registry-row').forEach(row => {
+        row.addEventListener('click', () => openDrawer(row.dataset.docId));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDrawer(row.dataset.docId);
+          }
+        });
+      });
+    }
+
+    // Открытие выдвижной панели справки документа
+    function openDrawer(docId) {
+      const doc = registryData.find(item => item.id === docId);
+      if (!doc) return;
+      selectedDocument = doc;
+
+      document.getElementById('drawer-code').textContent = doc.code;
+      document.getElementById('drawer-category').textContent = doc.categoryLabel;
+      document.getElementById('drawer-title').textContent = doc.title;
+      document.getElementById('drawer-date').textContent = doc.date;
+      
+      const statusEl = document.getElementById('drawer-status');
+      statusEl.textContent = doc.status;
+      statusEl.className = doc.isActive ? 'text-cobalt font-semibold uppercase' : 'text-muted font-semibold uppercase';
+      
+      document.getElementById('drawer-fund').textContent = doc.fund;
+      document.getElementById('drawer-format').textContent = doc.format;
+      document.getElementById('drawer-hash').textContent = doc.hash;
+      document.getElementById('drawer-summary').textContent = doc.summary;
+
+      drawerEl.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      // Анимация появления
+      requestAnimationFrame(() => {
+        drawerBackdropEl.classList.remove('opacity-0');
+        drawerPanelEl.classList.remove('translate-x-full');
+      });
+    }
+
+    // Закрытие выдвижной панели
+    function closeDrawer() {
+      drawerBackdropEl.classList.add('opacity-0');
+      drawerPanelEl.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawerEl.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 240);
+    }
+
+    // Сброс фильтров
+    function resetFilters() {
+      currentCategory = 'all';
+      currentSearch = '';
+      searchInputEl.value = '';
+      updateFilterButtonsUI();
+      renderRegistry();
+    }
+
+    // Обновление активного состояния кнопок категорий
+    function updateFilterButtonsUI() {
+      filterButtons.forEach(btn => {
+        const isSelected = btn.dataset.category === currentCategory;
+        if (isSelected) {
+          btn.classList.add('active', 'font-medium', 'text-cobalt', 'bg-surface');
+          btn.classList.remove('text-ink');
+        } else {
+          btn.classList.remove('active', 'font-medium', 'text-cobalt', 'bg-surface');
+          btn.classList.add('text-ink');
+        }
+      });
+    }
+
+    // Инициализация событий
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCategory = btn.dataset.category;
+        updateFilterButtonsUI();
+        renderRegistry();
+      });
+    });
+
+    searchInputEl.addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      renderRegistry();
+    });
+
+    resetBtnEl.addEventListener('click', resetFilters);
+    emptyResetBtnEl.addEventListener('click', resetFilters);
+
+    closeDrawerBtn.addEventListener('click', closeDrawer);
+    drawerBackdropEl.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawerEl.classList.contains('hidden')) {
+        closeDrawer();
+      }
+    });
+
+    // Действия внутри панели справки
+    document.getElementById('drawer-copy-citation').addEventListener('click', () => {
+      if (!selectedDocument) return;
+      const citation = `${selectedDocument.title} // Шифр: ${selectedDocument.code} от ${selectedDocument.date}. ${selectedDocument.fund}.`;
+      copyToClipboard(citation, 'Библиографическая ссылка скопирована');
+    });
+
+    document.getElementById('drawer-request-extract').addEventListener('click', () => {
+      if (!selectedDocument) return;
+      const regNum = 'ВЫП-' + Math.floor(100000 + Math.random() * 900000);
+      showToast(`Сформирована заявка ${regNum} по шифру ${selectedDocument.code}`);
+    });
+
+    // Копирование реквизитов в разделе контактов
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.copy;
+        copyToClipboard(value, 'Реквизит скопирован в буфер обмена');
+      });
+    });
+
+    // Первичная отрисовка
+    renderRegistry();
+  </script>
+</body>
+</html>
